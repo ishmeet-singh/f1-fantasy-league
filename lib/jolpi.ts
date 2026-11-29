@@ -1,7 +1,15 @@
 const BASE = "https://api.jolpi.ca/ergast";
 
+// Jolpi sits behind Cloudflare and requires an app name and version.
+// Node fetch on Vercel sends no usable User-Agent, so Cloudflare returns 403
+// and the calendar never arrives. curl and browsers work because they send one.
+const JOLPI_HEADERS = {
+  Accept: "application/json",
+  "User-Agent": "f1-fantasy-league/0.1.0"
+};
+
 async function fetchJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, { next: { revalidate: 0 } });
+  const res = await fetch(`${BASE}${path}`, { next: { revalidate: 0 }, headers: JOLPI_HEADERS });
   if (!res.ok) throw new Error(`Jolpi fetch failed: ${res.status} ${path}`);
   return res.json();
 }
